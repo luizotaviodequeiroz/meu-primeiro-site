@@ -1,55 +1,266 @@
-<!doctype html>
-<html lang="pt-BR">
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meu primeiro site</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      font-family: system-ui, Arial, sans-serif;
-      color: #172033;
-      background: linear-gradient(135deg, #e8f0ff, #f8faff);
-    }
-    main {
-      width: min(100%, 640px);
-      padding: 36px;
-      background: white;
-      border: 1px solid #dce5f5;
-      border-radius: 20px;
-      box-shadow: 0 16px 50px #263b6414;
-      text-align: center;
-    }
-    .tag { color: #315dcc; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; }
-    h1 { margin: 12px 0; font-size: clamp(2rem, 6vw, 3.2rem); }
-    p { color: #526078; line-height: 1.65; }
-    button {
-      margin-top: 12px; padding: 12px 20px; border: 0; border-radius: 10px;
-      color: white; background: #315dcc; font: inherit; font-weight: 700; cursor: pointer;
-    }
-    button:hover { background: #2448a3; }
-    #mensagem { min-height: 1.6em; color: #2448a3; font-weight: 600; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAC-GATE — Labirinto da Eletrônica Digital</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main>
-    <div class="tag">Projeto de aprendizagem</div>
-    <h1>Meu primeiro site 🚀</h1>
-    <p>Esta página foi criada com HTML, CSS e JavaScript. O próximo passo é publicá-la na internet.</p>
-    <button id="botao">Clique aqui</button>
-    <p id="mensagem" aria-live="polite"></p>
-  </main>
-  <script>
-    const botao = document.getElementById("botao");
-    const mensagem = document.getElementById("mensagem");
-    botao.addEventListener("click", () => {
-      mensagem.textContent = "Funcionou! Seu JavaScript está ativo. 🎉";
-    });
-  </script>
+  <div class="app-container">
+    <!-- BARRA SUPERIOR GLOBAL -->
+    <div class="top-bar">
+      <span class="system-tag">PAC-GATE ARCADE • CIRCUITOS COMBINACIONAIS</span>
+      <div class="top-actions">
+        <button id="btn-quick-ref" class="btn-theme" aria-label="Abrir tabela-verdade de referência">
+          📊 Tabelas-Verdade
+        </button>
+        <button id="btn-sound-toggle" class="btn-theme" aria-label="Ativar ou silenciar áudio">
+          🔊 Som: ON
+        </button>
+        <button id="btn-theme-toggle" class="btn-theme" aria-label="Alternar tema visual">
+          ☀️ Tema Claro
+        </button>
+      </div>
+    </div>
+
+    <!-- TELA 1: INÍCIO ARCADE -->
+    <section id="screen-start" class="screen active">
+      <div class="badge">ELETRÔNICA DIGITAL • MODO ARCADE</div>
+      <h1 class="arcade-title">
+        <span class="pac-icon-title" aria-hidden="true"></span>
+        PAC-<span>GATE</span>
+      </h1>
+      <p class="subtitle">
+        Guie o Pac-Man pelos fios do circuito, colete as portas lógicas (<code>NOT</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) e encaixe nos sockets vazios para energizar o Portal de Saída.
+      </p>
+
+      <div class="ghost-cast" aria-label="Personagens do labirinto">
+        <div class="cast-item"><span class="ghost-dot blinky"></span><span>BLINKY <small>(Curto-Circuito)</small></span></div>
+        <div class="cast-item"><span class="ghost-dot pinky"></span><span>PINKY <small>(Ruído)</small></span></div>
+        <div class="cast-item"><span class="ghost-dot inky"></span><span>INKY <small>(Atraso)</small></span></div>
+        <div class="cast-item"><span class="ghost-dot clyde"></span><span>CLYDE <small>(Glitch)</small></span></div>
+      </div>
+
+      <div class="mode-selector">
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="learning" checked />
+          <div class="mode-card">
+            <strong>📘 Modo Aprendizagem (Recomendado)</strong>
+            <span>Sem tempo limite e vidas infinitas. Ideal para entender cada porta lógica com calma.</span>
+          </div>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="game-mode" value="challenge" />
+          <div class="mode-card">
+            <strong>🍒 Modo Arcade Desafio</strong>
+            <span>3 vidas Pac-Man, fantasmas mais rápidos e cronômetro por fase.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-start" class="btn primary">INICIAR JOGO</button>
+        <button id="btn-instructions" class="btn secondary">COMO JOGAR & TABELAS</button>
+      </div>
+    </section>
+
+    <!-- TELA 2: MANUAL E TABELAS-VERDADE -->
+    <section id="screen-instructions" class="screen">
+      <h2>Como Jogar (Passo a Passo)</h2>
+      <div class="instructions-grid">
+        <div class="card">
+          <h3>3 Passos para Vencer cada Fase</h3>
+          <ul>
+            <li><strong>1. Siga os Fios no Mapa:</strong> As linhas no labirinto mostram exatamente de onde sai cada sinal (<code>A</code>, <code>B</code>...) até chegar nos slots (<code>S1</code>, <code>S2</code>) e no Portal <code>OUT</code>.</li>
+            <li><strong>2. Colete e Encaixe a Porta Certa:</strong> Passe sobre o chip colorido no corredor para pegá-lo e leve até o slot vazio. O número no slot (ex: <code>S1 [1 fio]</code> ou <code>S1 [2 fios]</code>) indica quantas entradas a porta precisa ter.</li>
+            <li><strong>3. Entre no Portal <code>OUT</code>:</strong> Quando o circuito funcionar para todas as combinações possíveis de <code>0</code> e <code>1</code>, o Portal fica <strong>VERDE</strong>. Atravesse-o para concluir a fase!</li>
+            <li><strong>Dica Extra:</strong> Passe sobre as chaves <code>A</code>, <code>B</code>... para testar valores no mapa, ou coma as Pílulas amarelas nos cantos para capturar fantasmas.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Resumo Rápido das Portas</h3>
+          <table class="truth-table">
+            <thead>
+              <tr>
+                <th>A</th>
+                <th>B</th>
+                <th>AND (A·B)</th>
+                <th>OR (A+B)</th>
+                <th>XOR (A⊕B)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+              <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+              <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+            </tbody>
+          </table>
+
+          <table class="truth-table" style="margin-top: 12px;">
+            <thead>
+              <tr>
+                <th>Entrada A</th>
+                <th>NOT (¬A)</th>
+                <th>O que faz</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>1</td><td>Inverte (0 vira 1)</td></tr>
+              <tr><td>1</td><td>0</td><td>Inverte (1 vira 0)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <button id="btn-back-start" class="btn primary">VOLTAR AO INÍCIO</button>
+    </section>
+
+    <!-- TELA 3: JOGO PAC-GATE -->
+    <section id="screen-game" class="screen">
+      <header class="hud">
+        <div class="hud-item">
+          <span class="hud-label">FASE</span>
+          <span id="hud-level" class="hud-value">1 / 4</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">VIDAS</span>
+          <span id="hud-lives" class="hud-value lives">∞ (Livre)</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">PORTA NA MÃO</span>
+          <span id="hud-carrying" class="hud-value carrying">NENHUMA</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">TEMPO</span>
+          <span id="hud-timer" class="hud-value timer">Sem limite</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0000</span>
+        </div>
+      </header>
+
+      <!-- MISSÃO CLARA DA FASE -->
+      <div class="spec-banner">
+        <div class="spec-info">
+          <h3 id="level-title">Fase 1: O Inversor (Porta NOT)</h3>
+          <p id="level-desc">Objetivo claro da fase.</p>
+        </div>
+        <div class="spec-formula-box">
+          <span class="spec-label">EXPRESSÃO DO CIRCUITO:</span>
+          <code id="level-formula" class="spec-formula">OUT = ¬A · B</code>
+        </div>
+        <button id="btn-quit-menu" class="btn-small">Menu</button>
+      </div>
+
+      <!-- LABIRINTO ARCADE COM FIOS DESENHADOS -->
+      <div class="board-wrapper">
+        <canvas
+          id="pacman-canvas"
+          width="960"
+          height="384"
+          role="img"
+          aria-label="Labirinto Pac-Gate de circuitos lógicos. Use as setas ou WASD para mover o Pac-Man."
+        ></canvas>
+      </div>
+
+      <!-- BARRAMENTO DE SINAIS EM TEMPO REAL -->
+      <div id="schematic-strip" class="schematic-strip" aria-label="Estado atual das entradas, slots e saídas"></div>
+
+      <!-- FEEDBACK PASSO A PASSO -->
+      <div id="feedback-box" class="feedback-box" aria-live="polite">
+        <span class="feedback-badge">GUIA DO CIRCUITO</span>
+        <p id="feedback-text">Siga os fios no labirinto, pegue uma porta lógica e leve até o slot vazio.</p>
+      </div>
+
+      <!-- CONTROLES ARCADE E AÇÕES -->
+      <div class="tray-container">
+        <div class="dpad-group" aria-label="Controles direcionais na tela">
+          <button type="button" class="dpad-btn" data-dir="LEFT" aria-label="Mover para esquerda">◀</button>
+          <button type="button" class="dpad-btn" data-dir="UP" aria-label="Mover para cima">▲</button>
+          <button type="button" class="dpad-btn" data-dir="DOWN" aria-label="Mover para baixo">▼</button>
+          <button type="button" class="dpad-btn" data-dir="RIGHT" aria-label="Mover para direita">▶</button>
+        </div>
+
+        <div class="tray-actions">
+          <button id="btn-verify-circuit" class="btn-small accent">Testar Portal Agora</button>
+          <button id="btn-clear-slots" class="btn-small">Devolver Portas ao Mapa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- POPUP RÁPIDO DE TABELA-VERDADE -->
+    <div id="quick-ref-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="badge">CONSULTA RÁPIDA</div>
+        <h3>Tabelas-Verdade das Portas</h3>
+        <table class="truth-table" style="margin-bottom: 16px;">
+          <thead>
+            <tr>
+              <th>A</th>
+              <th>B</th>
+              <th>AND (A·B)</th>
+              <th>OR (A+B)</th>
+              <th>XOR (A⊕B)</th>
+              <th>NOT (¬A)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <button id="btn-close-ref" class="btn primary">VOLTAR AO JOGO</button>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONCLUSÃO DE FASE -->
+    <div id="level-report-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="badge">FASE CONCLUÍDA • 100% VALIDADO</div>
+        <h3 id="report-title">Circuito Validado!</h3>
+        <div id="report-steps" class="report-steps"></div>
+
+        <div class="quiz-box">
+          <strong class="quiz-title">Pergunta Rápida (+50 pts):</strong>
+          <p id="report-question"></p>
+          <div id="report-options" class="quiz-options"></div>
+          <p id="report-quiz-feedback" class="quiz-feedback"></p>
+        </div>
+
+        <button id="btn-next-level" class="btn primary" disabled>AVANÇAR PARA PRÓXIMA FASE</button>
+      </div>
+    </div>
+
+    <!-- TELA 4: RESULTADO FINAL -->
+    <section id="screen-end" class="screen">
+      <div id="end-badge" class="badge">FIM DE JOGO</div>
+      <h2 id="end-title">Labirinto Concluído!</h2>
+      <p id="end-message" class="subtitle"></p>
+
+      <div class="stats-box">
+        <div class="stat">
+          <span>Pontuação Final</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="stat">
+          <span>Fases Concluídas</span>
+          <strong id="final-levels">0 / 4</strong>
+        </div>
+        <div class="stat">
+          <span>Modalidade</span>
+          <strong id="final-mode">Aprendizagem</strong>
+        </div>
+      </div>
+
+      <button id="btn-restart" class="btn primary">JOGAR NOVAMENTE</button>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
