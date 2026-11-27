@@ -24,44 +24,23 @@
       </div>
     </div>
 
-    <!-- TELA 1: INÍCIO ARCADE -->
-    <section id="screen-start" class="screen active">
-      <div class="badge">ELETRÔNICA DIGITAL • MODO ARCADE</div>
+    <!-- TELA 1: INÍCIO ARCADE SIMPLIFICADO -->
+    <section id="screen-start" class="screen active select-screen">
       <h1 class="arcade-title">
-        <span class="pac-icon-title" aria-hidden="true"></span>
-        PAC-<span>GATE</span>
+        PAC-<span class="pac-icon-title" aria-hidden="true"></span><span>GATE</span>
       </h1>
-      <p class="subtitle">
-        Guie o Pac-Man pelos fios do circuito, colete as portas lógicas (<code>NOT</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) e encaixe nos sockets vazios para energizar o Portal de Saída.
-      </p>
+      <p class="pixel-subtitle">LABIRINTO DA ELETRÔNICA DIGITAL</p>
 
-      <div class="ghost-cast" aria-label="Personagens do labirinto">
-        <div class="cast-item"><span class="ghost-dot blinky"></span><span>BLINKY <small>(Curto-Circuito)</small></span></div>
-        <div class="cast-item"><span class="ghost-dot pinky"></span><span>PINKY <small>(Ruído)</small></span></div>
-        <div class="cast-item"><span class="ghost-dot inky"></span><span>INKY <small>(Atraso)</small></span></div>
-        <div class="cast-item"><span class="ghost-dot clyde"></span><span>CLYDE <small>(Glitch)</small></span></div>
-      </div>
-
-      <div class="mode-selector">
-        <label class="mode-option">
-          <input type="radio" name="game-mode" value="learning" checked />
-          <div class="mode-card">
-            <strong>📘 Modo Aprendizagem (Recomendado)</strong>
-            <span>Sem tempo limite e vidas infinitas. Ideal para entender cada porta lógica com calma.</span>
-          </div>
-        </label>
-        <label class="mode-option">
-          <input type="radio" name="game-mode" value="challenge" />
-          <div class="mode-card">
-            <strong>🍒 Modo Arcade Desafio</strong>
-            <span>3 vidas Pac-Man, fantasmas mais rápidos e cronômetro por fase.</span>
-          </div>
-        </label>
-      </div>
-
-      <div class="start-actions">
-        <button id="btn-start" class="btn primary">INICIAR JOGO</button>
-        <button id="btn-instructions" class="btn secondary">COMO JOGAR & TABELAS</button>
+      <div class="pixel-menu" role="menu">
+        <button id="btn-start" class="menu-item active" type="button">
+          <span class="pac-bullet">ᗧ</span> INICIAR JOGO (APRENDIZAGEM)
+        </button>
+        <button id="btn-start-challenge" class="menu-item" type="button">
+          <span class="pac-bullet">ᗧ</span> MODO DESAFIO (3 VIDAS)
+        </button>
+        <button id="btn-instructions" class="menu-item" type="button">
+          <span class="pac-bullet">ᗧ</span> COMO JOGAR
+        </button>
       </div>
     </section>
 
@@ -72,9 +51,9 @@
         <div class="card">
           <h3>3 Passos para Vencer cada Fase</h3>
           <ul>
-            <li><strong>1. Siga os Fios no Mapa:</strong> As linhas no labirinto mostram exatamente de onde sai cada sinal (<code>A</code>, <code>B</code>...) até chegar nos slots (<code>S1</code>, <code>S2</code>) e no Portal <code>OUT</code>.</li>
-            <li><strong>2. Colete e Encaixe a Porta Certa:</strong> Passe sobre o chip colorido no corredor para pegá-lo e leve até o slot vazio. O número no slot (ex: <code>S1 [1 fio]</code> ou <code>S1 [2 fios]</code>) indica quantas entradas a porta precisa ter.</li>
-            <li><strong>3. Entre no Portal <code>OUT</code>:</strong> Quando o circuito funcionar para todas as combinações possíveis de <code>0</code> e <code>1</code>, o Portal fica <strong>VERDE</strong>. Atravesse-o para concluir a fase!</li>
+            <li><strong>1. Colete a Porta Lógica:</strong> Use <code>Setas</code>, <code>WASD</code> ou o D-Pad para passar sobre os chips coloridos (<code>NOT</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) nos corredores.</li>
+            <li><strong>2. Encaixe nos Slots:</strong> Leve a porta até o slot vazio (<code>S1</code>, <code>S2</code>...). Observe o número de fios exigido pelo slot (<code>1fio</code> para <code>NOT</code>; <code>2fio</code> para <code>AND</code>, <code>OR</code>, <code>XOR</code>).</li>
+            <li><strong>3. Entre no Portal <code>OUT</code>:</strong> Quando o circuito atender a 100% da tabela-verdade, o Portal fica <strong>VERDE</strong>. Atravesse-o para concluir a fase!</li>
             <li><strong>Dica Extra:</strong> Passe sobre as chaves <code>A</code>, <code>B</code>... para testar valores no mapa, ou coma as Pílulas amarelas nos cantos para capturar fantasmas.</li>
           </ul>
         </div>
@@ -114,48 +93,29 @@
           </table>
         </div>
       </div>
-      <button id="btn-back-start" class="btn primary">VOLTAR AO INÍCIO</button>
+      <button id="btn-back-start" class="btn primary" type="button">VOLTAR AO INÍCIO</button>
     </section>
 
-    <!-- TELA 3: JOGO PAC-GATE -->
+    <!-- TELA 3: JOGO PAC-GATE (COMPACTA E LIMPA) -->
     <section id="screen-game" class="screen">
-      <header class="hud">
-        <div class="hud-item">
-          <span class="hud-label">FASE</span>
-          <span id="hud-level" class="hud-value">1 / 4</span>
+      <!-- BARRA SUPERIOR ÚNICA: STATUS + MISSÃO + FÓRMULA -->
+      <header class="hud-compact">
+        <div class="hud-stats">
+          <span class="hud-chip">FASE <strong id="hud-level">1/4</strong></span>
+          <span class="hud-chip">VIDAS <strong id="hud-lives" class="lives">∞</strong></span>
+          <span class="hud-chip">MÃO <strong id="hud-carrying" class="carrying">VAZIA</strong></span>
+          <span class="hud-chip">TEMPO <strong id="hud-timer" class="timer">--:--</strong></span>
+          <span class="hud-chip">SCORE <strong id="hud-score">0000</strong></span>
         </div>
-        <div class="hud-item">
-          <span class="hud-label">VIDAS</span>
-          <span id="hud-lives" class="hud-value lives">∞ (Livre)</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">PORTA NA MÃO</span>
-          <span id="hud-carrying" class="hud-value carrying">NENHUMA</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">TEMPO</span>
-          <span id="hud-timer" class="hud-value timer">Sem limite</span>
-        </div>
-        <div class="hud-item">
-          <span class="hud-label">SCORE</span>
-          <span id="hud-score" class="hud-value">0000</span>
+
+        <div class="hud-mission">
+          <strong id="level-title">Fase 1: O Inversor (NOT)</strong>
+          <code id="level-formula" class="spec-formula">OUT = (¬A) · B</code>
+          <button id="btn-quit-menu" class="btn-small" type="button">Menu</button>
         </div>
       </header>
 
-      <!-- MISSÃO CLARA DA FASE -->
-      <div class="spec-banner">
-        <div class="spec-info">
-          <h3 id="level-title">Fase 1: O Inversor (Porta NOT)</h3>
-          <p id="level-desc">Objetivo claro da fase.</p>
-        </div>
-        <div class="spec-formula-box">
-          <span class="spec-label">EXPRESSÃO DO CIRCUITO:</span>
-          <code id="level-formula" class="spec-formula">OUT = ¬A · B</code>
-        </div>
-        <button id="btn-quit-menu" class="btn-small">Menu</button>
-      </div>
-
-      <!-- LABIRINTO ARCADE COM FIOS DESENHADOS -->
+      <!-- LABIRINTO ARCADE -->
       <div class="board-wrapper">
         <canvas
           id="pacman-canvas"
@@ -166,27 +126,25 @@
         ></canvas>
       </div>
 
-      <!-- BARRAMENTO DE SINAIS EM TEMPO REAL -->
-      <div id="schematic-strip" class="schematic-strip" aria-label="Estado atual das entradas, slots e saídas"></div>
+      <!-- BARRA INFERIOR UNIFICADA: SINAIS + STATUS + AÇÕES -->
+      <div class="bottom-bar-compact">
+        <div id="schematic-strip" class="schematic-strip" aria-label="Estado atual das entradas, slots e saídas"></div>
 
-      <!-- FEEDBACK PASSO A PASSO -->
-      <div id="feedback-box" class="feedback-box" aria-live="polite">
-        <span class="feedback-badge">GUIA DO CIRCUITO</span>
-        <p id="feedback-text">Siga os fios no labirinto, pegue uma porta lógica e leve até o slot vazio.</p>
-      </div>
+        <div class="controls-row">
+          <div id="feedback-box" class="feedback-inline" aria-live="polite">
+            <span id="feedback-text">Pegue uma porta colorida e leve até o slot vazio.</span>
+          </div>
 
-      <!-- CONTROLES ARCADE E AÇÕES -->
-      <div class="tray-container">
-        <div class="dpad-group" aria-label="Controles direcionais na tela">
-          <button type="button" class="dpad-btn" data-dir="LEFT" aria-label="Mover para esquerda">◀</button>
-          <button type="button" class="dpad-btn" data-dir="UP" aria-label="Mover para cima">▲</button>
-          <button type="button" class="dpad-btn" data-dir="DOWN" aria-label="Mover para baixo">▼</button>
-          <button type="button" class="dpad-btn" data-dir="RIGHT" aria-label="Mover para direita">▶</button>
-        </div>
-
-        <div class="tray-actions">
-          <button id="btn-verify-circuit" class="btn-small accent">Testar Portal Agora</button>
-          <button id="btn-clear-slots" class="btn-small">Devolver Portas ao Mapa</button>
+          <div class="action-cluster">
+            <div class="dpad-group" aria-label="Controles direcionais na tela">
+              <button type="button" class="dpad-btn" data-dir="LEFT" aria-label="Mover para esquerda">◀</button>
+              <button type="button" class="dpad-btn" data-dir="UP" aria-label="Mover para cima">▲</button>
+              <button type="button" class="dpad-btn" data-dir="DOWN" aria-label="Mover para baixo">▼</button>
+              <button type="button" class="dpad-btn" data-dir="RIGHT" aria-label="Mover para direita">▶</button>
+            </div>
+            <button id="btn-verify-circuit" class="btn-small accent" type="button">Validar</button>
+            <button id="btn-clear-slots" class="btn-small" type="button">Resetar</button>
+          </div>
         </div>
       </div>
     </section>
@@ -214,7 +172,7 @@
             <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
           </tbody>
         </table>
-        <button id="btn-close-ref" class="btn primary">VOLTAR AO JOGO</button>
+        <button id="btn-close-ref" class="btn primary" type="button">VOLTAR AO JOGO</button>
       </div>
     </div>
 
@@ -232,7 +190,7 @@
           <p id="report-quiz-feedback" class="quiz-feedback"></p>
         </div>
 
-        <button id="btn-next-level" class="btn primary" disabled>AVANÇAR PARA PRÓXIMA FASE</button>
+        <button id="btn-next-level" class="btn primary" type="button" disabled>AVANÇAR PARA PRÓXIMA FASE</button>
       </div>
     </div>
 
@@ -257,7 +215,7 @@
         </div>
       </div>
 
-      <button id="btn-restart" class="btn primary">JOGAR NOVAMENTE</button>
+      <button id="btn-restart" class="btn primary" type="button">JOGAR NOVAMENTE</button>
     </section>
   </div>
 

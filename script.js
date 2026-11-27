@@ -89,18 +89,24 @@ const htmlEl = document.documentElement;
 function applyTheme(theme) {
   htmlEl.setAttribute('data-theme', theme);
   localStorage.setItem('pacgate-theme', theme);
-  themeBtn.textContent = theme === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+  if (themeBtn) {
+    themeBtn.textContent = theme === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+  }
 }
 
 applyTheme(localStorage.getItem('pacgate-theme') || 'dark');
-themeBtn.addEventListener('click', () => {
-  applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-});
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+}
 
-soundBtn.addEventListener('click', () => {
-  soundEnabled = !soundEnabled;
-  soundBtn.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
-});
+if (soundBtn) {
+  soundBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊 Som: ON' : '🔇 Som: OFF';
+  });
+}
 
 // =========================================================
 // MAPA BASE DO LABIRINTO PAC-MAN (30 COLUNAS x 12 LINHAS = 960x384px)
@@ -125,13 +131,12 @@ const BASE_MAZE = [
 ];
 
 // =========================================================
-// 4 FASES PROGRESSIVAS E CLARAS (COM FIOS E PORTAS VISÍVEIS NO MAPA)
+// 4 FASES PROGRESSIVAS E CLARAS
 // =========================================================
 const LEVELS = [
-  // FASE 1: 1 Slot Simples (Inversor NOT) - Introduz a mecânica sem sobrecarga
+  // FASE 1: 1 Slot Simples (Inversor NOT)
   {
-    title: 'Fase 1: O Inversor (Porta NOT)',
-    desc: 'Objetivo: A entra em S1 (1 fio) e se junta com B na porta AND fixa. Pegue a porta NOT e encaixe em S1!',
+    title: 'Fase 1: O Inversor (NOT)',
     formula: 'OUT = (¬A) · B',
     time: 60,
     pacSpawn: { col: 14, row: 7 },
@@ -168,8 +173,7 @@ const LEVELS = [
 
   // FASE 2: 2 Slots Sequenciais (Trava de Segurança: ¬A · B)
   {
-    title: 'Fase 2: Trava de Segurança (NOT + AND)',
-    desc: 'Objetivo: A saída OUT deve ligar APENAS quando A=0 (desligado) e B=1 (ligado). Preencha S1 e S2.',
+    title: 'Fase 2: Trava de Segurança',
     formula: 'OUT = ¬A · B',
     time: 60,
     pacSpawn: { col: 14, row: 7 },
@@ -208,8 +212,7 @@ const LEVELS = [
 
   // FASE 3: OR vs XOR (Detector de Sinais Diferentes)
   {
-    title: 'Fase 3: Detector de Diferença (XOR + NOT)',
-    desc: 'Objetivo: OUT acende apenas quando A e B forem DIFERENTES (A⊕B) e a trava C estiver desligada (¬C).',
+    title: 'Fase 3: Detector de Diferença',
     formula: 'OUT = (A ⊕ B) · ¬C',
     time: 75,
     pacSpawn: { col: 14, row: 7 },
@@ -252,8 +255,7 @@ const LEVELS = [
 
   // FASE 4: Meio-Somador Binário (Half-Adder)
   {
-    title: 'Fase 4: Meio-Somador Binário (Half-Adder)',
-    desc: 'Objetivo: Construa um somador de 1 bit! S1 calcula a SOMA (A⊕B) e S2 calcula o VAI-UM / CARRY (A·B).',
+    title: 'Fase 4: Meio-Somador Binário',
     formula: 'SOMA = A ⊕ B  |  CARRY = A · B',
     time: 90,
     pacSpawn: { col: 14, row: 7 },
@@ -342,43 +344,72 @@ const DIR_VECTORS = {
 // =========================================================
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
 }
 
-document.getElementById('btn-start').addEventListener('click', startNewGame);
-document.getElementById('btn-instructions').addEventListener('click', () => showScreen('screen-instructions'));
-document.getElementById('btn-back-start').addEventListener('click', () => showScreen('screen-start'));
-document.getElementById('btn-restart').addEventListener('click', startNewGame);
-document.getElementById('btn-quit-menu').addEventListener('click', () => {
-  stopLoops();
-  showScreen('screen-start');
-});
+const btnStart = document.getElementById('btn-start');
+if (btnStart) btnStart.addEventListener('click', () => startNewGame('learning'));
 
-document.getElementById('btn-quick-ref').addEventListener('click', () => {
-  document.getElementById('quick-ref-modal').classList.add('active');
-});
-document.getElementById('btn-close-ref').addEventListener('click', () => {
-  document.getElementById('quick-ref-modal').classList.remove('active');
-});
+const btnStartChallenge = document.getElementById('btn-start-challenge');
+if (btnStartChallenge) btnStartChallenge.addEventListener('click', () => startNewGame('challenge'));
 
-document.getElementById('btn-clear-slots').addEventListener('click', () => {
-  if (state.levelLocked) return;
-  const lvl = LEVELS[state.levelIdx];
-  state.slotAssignments = {};
-  state.carryingGate = null;
-  state.pickups = lvl.pickups.map(p => ({ ...p, collected: false }));
-  sfx.toggle();
-  setFeedback('Portas devolvidas aos corredores do labirinto.', '');
-  updateHUD();
-  renderSchematicStrip();
-});
+const btnInstructions = document.getElementById('btn-instructions');
+if (btnInstructions) btnInstructions.addEventListener('click', () => showScreen('screen-instructions'));
 
-document.getElementById('btn-verify-circuit').addEventListener('click', () => {
-  if (!state.levelLocked) runTruthTableVerification(true);
-});
+const btnBackStart = document.getElementById('btn-back-start');
+if (btnBackStart) btnBackStart.addEventListener('click', () => showScreen('screen-start'));
+
+const btnRestart = document.getElementById('btn-restart');
+if (btnRestart) btnRestart.addEventListener('click', () => startNewGame(state.mode));
+
+const btnQuitMenu = document.getElementById('btn-quit-menu');
+if (btnQuitMenu) {
+  btnQuitMenu.addEventListener('click', () => {
+    stopLoops();
+    showScreen('screen-start');
+  });
+}
+
+const btnQuickRef = document.getElementById('btn-quick-ref');
+if (btnQuickRef) {
+  btnQuickRef.addEventListener('click', () => {
+    document.getElementById('quick-ref-modal').classList.add('active');
+  });
+}
+
+const btnCloseRef = document.getElementById('btn-close-ref');
+if (btnCloseRef) {
+  btnCloseRef.addEventListener('click', () => {
+    document.getElementById('quick-ref-modal').classList.remove('active');
+  });
+}
+
+const btnClearSlots = document.getElementById('btn-clear-slots');
+if (btnClearSlots) {
+  btnClearSlots.addEventListener('click', () => {
+    if (state.levelLocked) return;
+    const lvl = LEVELS[state.levelIdx];
+    state.slotAssignments = {};
+    state.carryingGate = null;
+    state.pickups = lvl.pickups.map(p => ({ ...p, collected: false }));
+    sfx.toggle();
+    setFeedback('Portas devolvidas aos corredores do labirinto.', '');
+    updateHUD();
+    renderSchematicStrip();
+  });
+}
+
+const btnVerifyCircuit = document.getElementById('btn-verify-circuit');
+if (btnVerifyCircuit) {
+  btnVerifyCircuit.addEventListener('click', () => {
+    if (!state.levelLocked) runTruthTableVerification(true);
+  });
+}
 
 window.addEventListener('keydown', e => {
-  if (!document.getElementById('screen-game').classList.contains('active')) return;
+  const gameScreen = document.getElementById('screen-game');
+  if (!gameScreen || !gameScreen.classList.contains('active')) return;
   const keyMap = {
     ArrowLeft: 'LEFT', a: 'LEFT', A: 'LEFT',
     ArrowRight: 'RIGHT', d: 'RIGHT', D: 'RIGHT',
@@ -402,8 +433,8 @@ function stopLoops() {
   if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
 }
 
-function startNewGame() {
-  state.mode = document.querySelector('input[name="game-mode"]:checked').value;
+function startNewGame(selectedMode = 'learning') {
+  state.mode = selectedMode;
   state.levelIdx = 0;
   state.lives = 3;
   state.score = 0;
@@ -446,9 +477,8 @@ function loadLevel(idx) {
   resetPositions(lvl);
 
   document.getElementById('level-title').textContent = lvl.title;
-  document.getElementById('level-desc').textContent = lvl.desc;
   document.getElementById('level-formula').textContent = lvl.formula;
-  setFeedback('Siga os fios tracejados: pegue uma porta colorida no corredor e leve até o slot vazio.', '');
+  setFeedback('Pegue uma porta colorida no corredor e encaixe no slot vazio.', '');
 
   updateHUD();
   renderSchematicStrip();
@@ -494,7 +524,7 @@ function startTimer() {
         endGame(false);
       } else {
         sfx.loseLife();
-        setFeedback('TEMPO ESGOTADO! Você perdeu 1 vida Pac-Man e o cronômetro reiniciou.', 'error');
+        setFeedback('Tempo esgotado! Você perdeu 1 vida e o cronômetro reiniciou.', 'error');
         state.timeLeft = LEVELS[state.levelIdx].time;
         startTimer();
       }
@@ -503,18 +533,18 @@ function startTimer() {
 }
 
 function updateHUD() {
-  document.getElementById('hud-level').textContent = `${state.levelIdx + 1} / ${LEVELS.length}`;
+  document.getElementById('hud-level').textContent = `${state.levelIdx + 1}/${LEVELS.length}`;
   document.getElementById('hud-score').textContent = String(state.score).padStart(4, '0');
   document.getElementById('hud-carrying').textContent = state.carryingGate
-    ? `${state.carryingGate.gate} (${GATE_SPECS[state.carryingGate.gate].inputs} fio${GATE_SPECS[state.carryingGate.gate].inputs > 1 ? 's' : ''})`
-    : 'NENHUMA';
+    ? state.carryingGate.gate
+    : 'VAZIA';
 
   if (state.mode === 'learning') {
-    document.getElementById('hud-lives').textContent = '∞ (Livre)';
-    document.getElementById('hud-timer').textContent = 'Sem limite';
+    document.getElementById('hud-lives').textContent = '∞';
+    document.getElementById('hud-timer').textContent = 'LIVRE';
     document.getElementById('hud-timer').classList.remove('warning');
   } else {
-    document.getElementById('hud-lives').textContent = 'ᗧ '.repeat(Math.max(0, state.lives)).trim() || '0';
+    document.getElementById('hud-lives').textContent = 'ᗧ'.repeat(Math.max(0, state.lives)) || '0';
     updateTimerDisplay();
   }
 }
@@ -530,7 +560,7 @@ function updateTimerDisplay() {
 
 function setFeedback(msg, type = '') {
   const box = document.getElementById('feedback-box');
-  box.className = `feedback-box ${type}`;
+  box.className = `feedback-inline ${type}`;
   document.getElementById('feedback-text').textContent = msg;
 }
 
@@ -615,7 +645,7 @@ function isTruthTableCompletelyValid() {
         return {
           valid: false,
           reason: 'counterexample',
-          message: `Falhou quando [${inputSummary}]: seu circuito gerou ${outLabel}=${actualValues[outId]}, mas a fórmula pede ${outLabel}=${expectedOutputs[outId]}.`
+          message: `Falhou quando [${inputSummary}]: gerou ${outLabel}=${actualValues[outId]}, mas a fórmula pede ${outLabel}=${expectedOutputs[outId]}.`
         };
       }
     }
@@ -631,7 +661,7 @@ function runTruthTableVerification(fromManualButton = false) {
     if (check.reason === 'incomplete') {
       if (fromManualButton) {
         sfx.invalid();
-        setFeedback('Ainda há slots vazios! Pegue as portas nos corredores e preencha todos os slots.', 'error');
+        setFeedback('Ainda há slots vazios! Preencha todos os slots antes de validar.', 'error');
       }
       return;
     }
@@ -662,14 +692,14 @@ function renderSchematicStrip() {
 
   const inGroup = document.createElement('div');
   inGroup.className = 'strip-group';
-  inGroup.innerHTML = '<span class="strip-title">ENTRADAS (clique para testar):</span>';
+  inGroup.innerHTML = '<span class="strip-title">ENTRADAS:</span>';
 
   lvl.nodes.filter(n => n.type === 'input').forEach(node => {
     const val = values[node.id];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `bit-pill ${val === 1 ? 'on' : ''}`;
-    btn.textContent = `${node.label} = ${val}`;
+    btn.textContent = `${node.label}=${val}`;
     btn.addEventListener('click', () => {
       if (state.levelLocked) return;
       state.liveInputs[node.id] = state.liveInputs[node.id] === 1 ? 0 : 1;
@@ -689,8 +719,8 @@ function renderSchematicStrip() {
     const badge = document.createElement('span');
     badge.className = `slot-pill ${assigned ? 'filled' : ''}`;
     badge.textContent = assigned
-      ? `${node.label}: ${assigned.gate} (saída ${val})`
-      : `${node.label}: [Vazio • ${node.inputs.length} fio${node.inputs.length > 1 ? 's' : ''}]`;
+      ? `${node.label}: ${assigned.gate}→${val}`
+      : `${node.label}: [${node.inputs.length}fio]`;
     slotGroup.appendChild(badge);
   });
 
@@ -702,7 +732,7 @@ function renderSchematicStrip() {
     const val = values[node.id];
     const out = document.createElement('span');
     out.className = `out-pill ${val === 1 ? 'on' : ''}`;
-    out.textContent = `${node.label} = ${val ?? '?'}`;
+    out.textContent = `${node.label}=${val ?? '?'}`;
     outGroup.appendChild(out);
   });
 
@@ -803,7 +833,7 @@ function handleTileEnter(col, row) {
     state.score += 50;
     state.frightenedTimer = 8.0;
     sfx.powerPellet();
-    setFeedback('PÍLULA DE CLOCK! Fantasmas azuis por 8 segundos (+200 pts ao capturar)!', 'success');
+    setFeedback('Pílula de Clock ativada! Fantasmas vulneráveis por 8s (+200 pts).', 'success');
     updateHUD();
   }
 
@@ -812,7 +842,7 @@ function handleTileEnter(col, row) {
   if (inputNode) {
     state.liveInputs[inputNode.id] = state.liveInputs[inputNode.id] === 1 ? 0 : 1;
     sfx.toggle();
-    setFeedback(`Chave ${inputNode.label} alternada para ${state.liveInputs[inputNode.id]}. Observe a cor dos fios mudando!`, '');
+    setFeedback(`Chave ${inputNode.label} alterada para ${state.liveInputs[inputNode.id]}.`, '');
     renderSchematicStrip();
   }
 
@@ -831,11 +861,11 @@ function handleTileEnter(col, row) {
     pickup.collected = true;
     state.carryingGate = { gate: pickup.gate, pickupId: pickup.id };
     sfx.pickup();
-    setFeedback(`Você pegou a porta ${pickup.gate}! Leve até um slot que receba ${GATE_SPECS[pickup.gate].inputs} fio(s).`, '');
+    setFeedback(`Porta ${pickup.gate} coletada (${GATE_SPECS[pickup.gate].inputs} fio). Leve até o slot.`, '');
     updateHUD();
   }
 
-  // 4. Encaixar Porta no Slot com Feedback Didático Imediato
+  // 4. Encaixar Porta no Slot
   const slotNode = lvl.nodes.find(n => n.type === 'slot' && n.col === col && n.row === row);
   if (slotNode) {
     if (state.carryingGate) {
@@ -845,7 +875,7 @@ function handleTileEnter(col, row) {
       if (expectedIn !== slotNode.inputs.length) {
         sfx.invalid();
         setFeedback(
-          `Não encaixa! A porta ${gate} precisa de ${expectedIn} fio(s), mas ${slotNode.label} tem ${slotNode.inputs.length} fio(s) conectado(s).`,
+          `Não encaixa: ${gate} usa ${expectedIn} fio(s), mas ${slotNode.label} exige ${slotNode.inputs.length}.`,
           'error'
         );
       } else {
@@ -863,22 +893,18 @@ function handleTileEnter(col, row) {
         updateHUD();
         renderSchematicStrip();
 
-        // Verifica imediatamente se a porta escolhida está correta para aquele slot
         const isRightGateForSlot = !slotNode.expectedGate || slotNode.expectedGate === gate;
         const check = isTruthTableCompletelyValid();
 
         if (check.valid) {
-          setFeedback('PERFEITO! Todos os slots estão corretos e o Portal OUT ficou VERDE! Entre nele para avançar!', 'success');
+          setFeedback('Circuito validado! Portal OUT verde — atravesse para avançar!', 'success');
         } else if (!isRightGateForSlot) {
           setFeedback(
-            `Porta ${gate} encaixada em ${slotNode.label}, mas atenção: ${GATE_SPECS[gate].rule} Teste outra porta se o Portal continuar vermelho.`,
+            `${gate} encaixada em ${slotNode.label}, mas não atende à fórmula. Tente outra porta.`,
             'error'
           );
         } else {
-          setFeedback(
-            `Ótima escolha! ${gate} está correta em ${slotNode.label} (${GATE_SPECS[gate].rule}). Agora preencha o próximo slot!`,
-            'success'
-          );
+          setFeedback(`${gate} correta em ${slotNode.label}! Preencha o próximo slot.`, 'success');
         }
       }
     } else if (state.slotAssignments[slotNode.id]) {
@@ -966,9 +992,9 @@ function updateGhosts(dt) {
             endGame(false);
             return;
           }
-          setFeedback(`Colisão com ${g.name}! Você perdeu 1 vida Pac-Man.`, 'error');
+          setFeedback(`Colisão com ${g.name}! Você perdeu 1 vida.`, 'error');
         } else {
-          setFeedback(`Colisão com ${g.name}! Modo Aprendizagem: Pac-Man reposicionado sem perder vidas.`, 'error');
+          setFeedback(`Colisão com ${g.name}! Posição reiniciada.`, 'error');
         }
         resetPositions(lvl);
       }
@@ -977,21 +1003,12 @@ function updateGhosts(dt) {
 }
 
 // =========================================================
-// RENDERIZAÇÃO DO LABIRINTO + FIOS DO CIRCUITO NO CANVAS
+// RENDERIZAÇÃO LIMPA DO LABIRINTO NO CANVAS
 // =========================================================
-function getNodePixelCenter(node) {
-  return {
-    x: (node.col + 0.5) * TILE_SIZE,
-    y: (node.row + 0.5) * TILE_SIZE
-  };
-}
-
 function drawMaze() {
   const lvl = LEVELS[state.levelIdx];
   const values = evaluateCircuitForInputs(lvl, state.liveInputs);
   const circuitValid = isTruthTableCompletelyValid().valid;
-  const nodeMap = {};
-  lvl.nodes.forEach(n => (nodeMap[n.id] = n));
 
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1026,39 +1043,7 @@ function drawMaze() {
     }
   }
 
-  // 2. FIOS LÓGICOS CONECTANDO OS BLOCOS DO CIRCUITO (DEIXA O FLUXO VISÍVEL!)
-  lvl.nodes.forEach(target => {
-    if (!target.inputs || target.col === undefined) return;
-    const dst = getNodePixelCenter(target);
-
-    target.inputs.forEach((srcId, idx) => {
-      const srcNode = nodeMap[srcId];
-      if (!srcNode || srcNode.col === undefined) return;
-      const src = getNodePixelCenter(srcNode);
-      const isSignalOn = values[srcId] === 1;
-      const offsetY = target.inputs.length === 2 ? (idx === 0 ? -6 : 6) : 0;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(src.x, src.y);
-      const midX = (src.x + dst.x) / 2;
-      ctx.bezierCurveTo(midX, src.y, midX, dst.y + offsetY, dst.x, dst.y + offsetY);
-
-      if (isSignalOn) {
-        ctx.strokeStyle = 'rgba(0, 255, 102, 0.72)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([]);
-      } else {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-      }
-      ctx.stroke();
-      ctx.restore();
-    });
-  });
-
-  // 3. Entradas (A, B, C...)
+  // 2. Entradas (A, B, C...)
   lvl.nodes.filter(n => n.type === 'input').forEach(node => {
     const x = node.col * TILE_SIZE;
     const y = node.row * TILE_SIZE;
@@ -1077,7 +1062,7 @@ function drawMaze() {
     ctx.fillText(`${node.label}=${values[node.id]}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2);
   });
 
-  // 4. Portas Fixas já instaladas no Circuito
+  // 3. Portas Fixas no Circuito
   lvl.nodes.filter(n => n.type === 'fixed').forEach(node => {
     const x = node.col * TILE_SIZE;
     const y = node.row * TILE_SIZE;
@@ -1095,10 +1080,10 @@ function drawMaze() {
     ctx.textBaseline = 'middle';
     ctx.fillText(node.gate, x + TILE_SIZE / 2, y + TILE_SIZE / 2 - 4);
     ctx.font = '9px Consolas, monospace';
-    ctx.fillText(`→${values[node.id]}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 7);
+    ctx.fillText(`→${values[node.id] ?? '-'}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 7);
   });
 
-  // 5. Slots Vazios / Preenchidos (S1, S2...)
+  // 4. Slots Vazios / Preenchidos (S1, S2...)
   lvl.nodes.filter(n => n.type === 'slot').forEach(slot => {
     const x = slot.col * TILE_SIZE;
     const y = slot.row * TILE_SIZE;
@@ -1127,7 +1112,7 @@ function drawMaze() {
     }
   });
 
-  // 6. Saídas Intermediárias (quando houver mais de uma, ex: SOMA e CARRY)
+  // 5. Saídas Intermediárias (SOMA / CARRY)
   lvl.nodes.filter(n => n.type === 'output' && (n.col !== lvl.portal.col || n.row !== lvl.portal.row)).forEach(out => {
     const x = out.col * TILE_SIZE;
     const y = out.row * TILE_SIZE;
@@ -1147,7 +1132,7 @@ function drawMaze() {
     ctx.fillText(`=${values[out.id] ?? '?'}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 6);
   });
 
-  // 7. Chips Coletáveis de Portas Lógicas nos Corredores
+  // 6. Chips Coletáveis de Portas Lógicas nos Corredores
   state.pickups.filter(p => !p.collected).forEach(p => {
     const x = p.col * TILE_SIZE + TILE_SIZE / 2;
     const y = p.row * TILE_SIZE + TILE_SIZE / 2;
@@ -1165,7 +1150,7 @@ function drawMaze() {
     ctx.fillText(p.gate, x, y + 0.5);
   });
 
-  // 8. Portal de Saída Principal (OUT)
+  // 7. Portal de Saída Principal (OUT)
   const px = lvl.portal.col * TILE_SIZE;
   const py = lvl.portal.row * TILE_SIZE;
   ctx.fillStyle = circuitValid ? '#065f46' : '#450a0a';
@@ -1180,7 +1165,7 @@ function drawMaze() {
   ctx.textBaseline = 'middle';
   ctx.fillText(lvl.portal.label, px + TILE_SIZE / 2, py + TILE_SIZE / 2);
 
-  // 9. Fantasmas
+  // 8. Fantasmas
   state.ghosts.forEach(g => {
     const frightened = state.frightenedTimer > 0;
     const bodyColor = frightened
@@ -1211,7 +1196,7 @@ function drawMaze() {
     ctx.fill();
   });
 
-  // 10. Pac-Man
+  // 9. Pac-Man
   const pac = state.pac;
   const dirAngle = { RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI, UP: -Math.PI / 2, NONE: 0 }[pac.dir];
   const mouth = 0.08 + Math.abs(Math.sin(pac.mouthPhase)) * 0.34;
@@ -1300,14 +1285,17 @@ function showLevelReport(lvl, totalRows) {
   modal.classList.add('active');
 }
 
-document.getElementById('btn-next-level').addEventListener('click', () => {
-  document.getElementById('level-report-modal').classList.remove('active');
-  if (state.levelIdx + 1 < LEVELS.length) {
-    loadLevel(state.levelIdx + 1);
-  } else {
-    endGame(true);
-  }
-});
+const btnNextLevel = document.getElementById('btn-next-level');
+if (btnNextLevel) {
+  btnNextLevel.addEventListener('click', () => {
+    document.getElementById('level-report-modal').classList.remove('active');
+    if (state.levelIdx + 1 < LEVELS.length) {
+      loadLevel(state.levelIdx + 1);
+    } else {
+      endGame(true);
+    }
+  });
+}
 
 function endGame(victory) {
   stopLoops();
