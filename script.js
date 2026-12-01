@@ -1320,4 +1320,4 @@ function endGame(victory) {
   document.getElementById('final-score').textContent = state.score;
   document.getElementById('final-levels').textContent = `${victory ? LEVELS.length : state.levelIdx} / ${LEVELS.length}`;
   document.getElementById('final-mode').textContent = state.mode === 'learning' ? 'Aprendizagem' : 'Arcade Desafio';
-}
+} 
