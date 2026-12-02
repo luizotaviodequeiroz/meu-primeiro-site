@@ -308,12 +308,6 @@ body {
   cursor: pointer;
 }
 
-.btn-small.accent {
-  background: var(--signal-on);
-  color: #03050c;
-  border-color: var(--signal-on);
-}
-
 /* INSTRUÇÕES */
 #screen-instructions h2 {
   margin-bottom: 14px;
@@ -389,71 +383,73 @@ code {
   font-weight: 700;
 }
 
-/* LAYOUT LIMPO E COMPACTO DENTRO DO JOGO */
+/* LAYOUT ULTRA LIMPO DENTRO DO JOGO */
 #screen-game {
   padding: 10px 14px;
+  background: #000000;
 }
 
-.hud-compact {
+.sr-only {
+  display: none;
+}
+
+.hud-minimal {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  background: #000000;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 6px 12px;
-  margin-bottom: 8px;
+  padding: 4px 6px 10px;
+  font-size: 0.78rem;
+  color: #94a3b8;
 }
 
-.hud-stats {
+.hud-left,
+.hud-right {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 
-.hud-chip {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #94a3b8;
-  letter-spacing: 0.4px;
-}
-
-.hud-chip strong {
+.hud-left strong {
+  color: #ffffff;
   font-size: 0.88rem;
-  color: #f8fafc;
-  margin-left: 3px;
+  margin-left: 2px;
 }
 
-.hud-chip strong.lives { color: var(--pac-yellow); }
-.hud-chip strong.carrying { color: var(--accent-blue); }
-.hud-chip strong.timer.warning { color: var(--danger); }
+.hud-left strong.lives { color: var(--pac-yellow); }
+.hud-left strong.carrying { color: var(--accent-blue); }
+.hud-left strong.timer.warning { color: var(--danger); }
 
-.hud-mission {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.hud-mission strong {
+.spec-formula {
   font-size: 0.85rem;
+  background: transparent;
+  border: 1px solid rgba(0, 255, 102, 0.4);
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #00ff66;
+}
+
+.btn-mini {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-mini:hover {
+  border-color: var(--pac-yellow);
   color: var(--pac-yellow);
 }
 
-[data-theme="light"] .hud-mission strong {
-  color: var(--accent-blue);
-}
-
-.spec-formula {
-  font-size: 0.86rem;
-  background: rgba(0, 255, 102, 0.1);
-  border: 1px solid rgba(0, 255, 102, 0.35);
-  padding: 3px 8px;
-  border-radius: 5px;
-  color: #00ff66;
+.btn-mini.accent {
+  border-color: var(--signal-on);
+  color: var(--signal-on);
 }
 
 /* LABIRINTO CANVAS */
@@ -461,9 +457,8 @@ code {
   width: 100%;
   overflow-x: auto;
   background: #000000;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  margin-bottom: 8px;
+  border: 2px solid #2121ff;
+  border-radius: 6px;
   display: flex;
   justify-content: center;
 }
@@ -475,147 +470,20 @@ code {
   height: auto;
 }
 
-/* BARRA INFERIOR UNIFICADA */
-.bottom-bar-compact {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.schematic-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 5px 10px;
-}
-
-.strip-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.strip-title {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: var(--text-muted);
-  margin-right: 2px;
-}
-
-.bit-pill {
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  border: 1px solid var(--signal-off);
-  background: #000000;
-  color: #cbd5e1;
-  cursor: pointer;
-}
-
-.bit-pill.on {
-  border-color: var(--signal-on);
-  color: var(--signal-on);
-  box-shadow: 0 0 8px var(--signal-glow);
-}
-
-.slot-pill {
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  border: 1px dashed var(--accent-blue);
-  background: rgba(56, 189, 248, 0.1);
-  color: var(--text-main);
-}
-
-.slot-pill.filled {
-  border-style: solid;
-  border-color: var(--pac-yellow);
-}
-
-.out-pill {
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.76rem;
-  font-weight: 800;
-  border: 1px solid var(--danger);
-  background: #000000;
-  color: var(--danger);
-}
-
-.out-pill.on {
-  border-color: var(--signal-on);
-  color: var(--signal-on);
-  box-shadow: 0 0 10px var(--signal-glow);
-}
-
-.controls-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 6px 10px;
-}
-
-.feedback-inline {
-  flex: 1;
-  min-width: 240px;
+/* AVISO DISCRETO ABAIXO DO LABIRINTO */
+.feedback-minimal {
+  text-align: center;
+  padding-top: 8px;
   font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-main);
-  padding-left: 8px;
-  border-left: 3px solid var(--pac-yellow);
+  color: #94a3b8;
 }
 
-.feedback-inline.error {
-  border-left-color: var(--danger);
+.feedback-minimal.error {
   color: var(--danger);
 }
 
-.feedback-inline.success {
-  border-left-color: var(--signal-on);
+.feedback-minimal.success {
   color: var(--signal-on);
-}
-
-.action-cluster {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.dpad-group {
-  display: flex;
-  gap: 4px;
-}
-
-.dpad-btn {
-  width: 30px;
-  height: 28px;
-  background: #000000;
-  color: var(--pac-yellow);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.dpad-btn:active,
-.dpad-btn:hover {
-  background: var(--border-color);
-  color: #ffffff;
 }
 
 /* MODAIS */
@@ -657,6 +525,10 @@ code {
   padding: 8px 12px;
   margin-bottom: 12px;
   font-size: 0.84rem;
+}
+
+.report-steps.hidden {
+  display: none;
 }
 
 .report-steps div {

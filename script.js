@@ -253,47 +253,45 @@ const LEVELS = [
     ]
   },
 
-  // FASE 4: Meio-Somador Binário (Half-Adder)
+  // FASE 4: Cofre Duplo (AND + OR — S2 em col: 17, corredor livre)
   {
-    title: 'Fase 4: Meio-Somador Binário',
-    formula: 'SOMA = A ⊕ B  |  CARRY = A · B',
-    time: 90,
+    title: 'Fase 4: Cofre Duplo',
+    formula: 'OUT = (A · B) + C',
+    time: 85,
     pacSpawn: { col: 14, row: 7 },
     portal: { col: 27, row: 6, label: 'OUT' },
     ghosts: [
       { name: 'Blinky', color: '#ff0000', col: 10, row: 3 },
       { name: 'Pinky', color: '#ffb8ff', col: 19, row: 3 },
-      { name: 'Inky', color: '#00ffff', col: 10, row: 10 },
-      { name: 'Clyde', color: '#ffb852', col: 19, row: 10 }
+      { name: 'Inky', color: '#00ffff', col: 14, row: 10 }
     ],
     pickups: [
-      { id: 'p1', gate: 'XOR', col: 8, row: 1 },
-      { id: 'p2', gate: 'AND', col: 21, row: 1 },
-      { id: 'p3', gate: 'OR', col: 8, row: 9 },
+      { id: 'p1', gate: 'AND', col: 8, row: 1 },
+      { id: 'p2', gate: 'OR', col: 21, row: 1 },
+      { id: 'p3', gate: 'XOR', col: 8, row: 9 },
       { id: 'p4', gate: 'NOT', col: 21, row: 9 }
     ],
-    inputIds: ['in1', 'in2'],
-    outputIds: ['out1', 'out2'],
+    inputIds: ['in1', 'in2', 'in3'],
+    outputIds: ['out1'],
     truthSpec: (inp) => ({
-      out1: inp.in1 ^ inp.in2,
-      out2: (inp.in1 && inp.in2) ? 1 : 0
+      out1: ((inp.in1 && inp.in2) || inp.in3) ? 1 : 0
     }),
     verificationQuestion: {
-      prompt: 'Na soma binária 1 + 1 (A=1, B=1), quais valores o Meio-Somador produz?',
+      prompt: 'Com A=0, B=0 e a chave mestra C=1, por que o portal OUT abre?',
       options: [
-        { text: 'SOMA = 0 e CARRY = 1 (representando 10 em binário).', correct: true },
-        { text: 'SOMA = 1 e CARRY = 1.', correct: false }
+        { text: 'Porque a porta OR em S2 libera 1 basta que uma das entradas (C=1) esteja ativa.', correct: true },
+        { text: 'Porque a porta AND exige apenas uma entrada igual a 1.', correct: false }
       ]
     },
     nodes: [
-      { id: 'in1', type: 'input', label: 'A', defaultVal: 1, col: 3, row: 3 },
-      { id: 'in2', type: 'input', label: 'B', defaultVal: 1, col: 3, row: 8 },
+      { id: 'in1', type: 'input', label: 'A', defaultVal: 0, col: 3, row: 2 },
+      { id: 'in2', type: 'input', label: 'B', defaultVal: 0, col: 3, row: 6 },
+      { id: 'in3', type: 'input', label: 'C', defaultVal: 1, col: 3, row: 10 },
 
-      { id: 's1', type: 'slot', inputs: ['in1', 'in2'], label: 'S1 (SOMA)', expectedGate: 'XOR', col: 13, row: 6 },
-      { id: 's2', type: 'slot', inputs: ['in1', 'in2'], label: 'S2 (CARRY)', expectedGate: 'AND', col: 17, row: 6 },
+      { id: 's1', type: 'slot', inputs: ['in1', 'in2'], label: 'S1', expectedGate: 'AND', col: 12, row: 6 },
+      { id: 's2', type: 'slot', inputs: ['s1', 'in3'], label: 'S2', expectedGate: 'OR', col: 17, row: 6 },
 
-      { id: 'out1', type: 'output', label: 'SOMA', inputs: ['s1'], col: 24, row: 3 },
-      { id: 'out2', type: 'output', label: 'CARRY', inputs: ['s2'], col: 24, row: 8 }
+      { id: 'out1', type: 'output', label: 'OUT', inputs: ['s2'], col: 27, row: 6 }
     ]
   }
 ];
@@ -396,7 +394,6 @@ if (btnClearSlots) {
     sfx.toggle();
     setFeedback('Portas devolvidas aos corredores do labirinto.', '');
     updateHUD();
-    renderSchematicStrip();
   });
 }
 
@@ -478,10 +475,9 @@ function loadLevel(idx) {
 
   document.getElementById('level-title').textContent = lvl.title;
   document.getElementById('level-formula').textContent = lvl.formula;
-  setFeedback('Pegue uma porta colorida no corredor e encaixe no slot vazio.', '');
+  setFeedback('Use as setas ou WASD. Colete a porta e encaixe no slot.', '');
 
   updateHUD();
-  renderSchematicStrip();
 
   if (state.mode === 'challenge') startTimer();
   state.lastTimestamp = performance.now();
@@ -537,11 +533,11 @@ function updateHUD() {
   document.getElementById('hud-score').textContent = String(state.score).padStart(4, '0');
   document.getElementById('hud-carrying').textContent = state.carryingGate
     ? state.carryingGate.gate
-    : 'VAZIA';
+    : '—';
 
   if (state.mode === 'learning') {
     document.getElementById('hud-lives').textContent = '∞';
-    document.getElementById('hud-timer').textContent = 'LIVRE';
+    document.getElementById('hud-timer').textContent = '∞';
     document.getElementById('hud-timer').classList.remove('warning');
   } else {
     document.getElementById('hud-lives').textContent = 'ᗧ'.repeat(Math.max(0, state.lives)) || '0';
@@ -560,7 +556,7 @@ function updateTimerDisplay() {
 
 function setFeedback(msg, type = '') {
   const box = document.getElementById('feedback-box');
-  box.className = `feedback-inline ${type}`;
+  box.className = `feedback-minimal ${type}`;
   document.getElementById('feedback-text').textContent = msg;
 }
 
@@ -678,67 +674,7 @@ function runTruthTableVerification(fromManualButton = false) {
   updateHUD();
   sfx.winLevel();
 
-  showLevelReport(LEVELS[state.levelIdx], check.totalRows);
-}
-
-// =========================================================
-// BARRAMENTO DE SINAIS EM TEMPO REAL
-// =========================================================
-function renderSchematicStrip() {
-  const lvl = LEVELS[state.levelIdx];
-  const values = evaluateCircuitForInputs(lvl, state.liveInputs);
-  const strip = document.getElementById('schematic-strip');
-  strip.innerHTML = '';
-
-  const inGroup = document.createElement('div');
-  inGroup.className = 'strip-group';
-  inGroup.innerHTML = '<span class="strip-title">ENTRADAS:</span>';
-
-  lvl.nodes.filter(n => n.type === 'input').forEach(node => {
-    const val = values[node.id];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `bit-pill ${val === 1 ? 'on' : ''}`;
-    btn.textContent = `${node.label}=${val}`;
-    btn.addEventListener('click', () => {
-      if (state.levelLocked) return;
-      state.liveInputs[node.id] = state.liveInputs[node.id] === 1 ? 0 : 1;
-      sfx.toggle();
-      renderSchematicStrip();
-    });
-    inGroup.appendChild(btn);
-  });
-
-  const slotGroup = document.createElement('div');
-  slotGroup.className = 'strip-group';
-  slotGroup.innerHTML = '<span class="strip-title">SLOTS:</span>';
-
-  lvl.nodes.filter(n => n.type === 'slot').forEach(node => {
-    const assigned = state.slotAssignments[node.id];
-    const val = values[node.id];
-    const badge = document.createElement('span');
-    badge.className = `slot-pill ${assigned ? 'filled' : ''}`;
-    badge.textContent = assigned
-      ? `${node.label}: ${assigned.gate}→${val}`
-      : `${node.label}: [${node.inputs.length}fio]`;
-    slotGroup.appendChild(badge);
-  });
-
-  const outGroup = document.createElement('div');
-  outGroup.className = 'strip-group';
-  outGroup.innerHTML = '<span class="strip-title">SAÍDAS:</span>';
-
-  lvl.nodes.filter(n => n.type === 'output').forEach(node => {
-    const val = values[node.id];
-    const out = document.createElement('span');
-    out.className = `out-pill ${val === 1 ? 'on' : ''}`;
-    out.textContent = `${node.label}=${val ?? '?'}`;
-    outGroup.appendChild(out);
-  });
-
-  strip.appendChild(inGroup);
-  strip.appendChild(slotGroup);
-  strip.appendChild(outGroup);
+  showLevelReport(LEVELS[state.levelIdx]);
 }
 
 // =========================================================
@@ -843,7 +779,6 @@ function handleTileEnter(col, row) {
     state.liveInputs[inputNode.id] = state.liveInputs[inputNode.id] === 1 ? 0 : 1;
     sfx.toggle();
     setFeedback(`Chave ${inputNode.label} alterada para ${state.liveInputs[inputNode.id]}.`, '');
-    renderSchematicStrip();
   }
 
   // 3. Coletar Porta Lógica no Corredor
@@ -891,7 +826,6 @@ function handleTileEnter(col, row) {
         state.carryingGate = null;
         sfx.drop();
         updateHUD();
-        renderSchematicStrip();
 
         const isRightGateForSlot = !slotNode.expectedGate || slotNode.expectedGate === gate;
         const check = isTruthTableCompletelyValid();
@@ -914,7 +848,6 @@ function handleTileEnter(col, row) {
       sfx.pickup();
       setFeedback(`Porta ${removed.gate} retirada de ${slotNode.label}.`, '');
       updateHUD();
-      renderSchematicStrip();
     }
   }
 
@@ -1051,9 +984,9 @@ function drawMaze() {
 
     ctx.fillStyle = isOn ? '#064e3b' : '#1e293b';
     ctx.strokeStyle = isOn ? '#00ff66' : '#94a3b8';
-    ctx.lineWidth = 2.5;
-    ctx.fillRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-    ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    ctx.lineWidth = 2;
+    ctx.fillRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
 
     ctx.fillStyle = isOn ? '#00ff66' : '#f8fafc';
     ctx.font = 'bold 11px Consolas, monospace';
@@ -1062,77 +995,51 @@ function drawMaze() {
     ctx.fillText(`${node.label}=${values[node.id]}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2);
   });
 
-  // 3. Portas Fixas no Circuito
+  // 3. Portas Fixas no Circuito (visual limpo)
   lvl.nodes.filter(n => n.type === 'fixed').forEach(node => {
     const x = node.col * TILE_SIZE;
     const y = node.row * TILE_SIZE;
     const isOn = values[node.id] === 1;
 
     ctx.fillStyle = '#0f172a';
-    ctx.strokeStyle = isOn ? '#00ff66' : '#64748b';
-    ctx.lineWidth = 2.5;
-    ctx.fillRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-    ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    ctx.strokeStyle = isOn ? '#00ff66' : '#475569';
+    ctx.lineWidth = 2;
+    ctx.fillRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
 
     ctx.fillStyle = isOn ? '#00ff66' : '#cbd5e1';
     ctx.font = 'bold 10px Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(node.gate, x + TILE_SIZE / 2, y + TILE_SIZE / 2 - 4);
-    ctx.font = '9px Consolas, monospace';
-    ctx.fillText(`→${values[node.id] ?? '-'}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 7);
+    ctx.fillText(node.gate, x + TILE_SIZE / 2, y + TILE_SIZE / 2);
   });
 
-  // 4. Slots Vazios / Preenchidos (S1, S2...)
+  // 4. Slots Vazios / Preenchidos (visual limpo)
   lvl.nodes.filter(n => n.type === 'slot').forEach(slot => {
     const x = slot.col * TILE_SIZE;
     const y = slot.row * TILE_SIZE;
     const assigned = state.slotAssignments[slot.id];
 
-    ctx.fillStyle = assigned ? '#272706' : '#082f49';
+    ctx.fillStyle = assigned ? '#1f1f05' : '#061e30';
     ctx.strokeStyle = assigned ? '#ffff00' : '#38bdf8';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.setLineDash(assigned ? [] : [4, 3]);
-    ctx.fillRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-    ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+    ctx.fillRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+    ctx.strokeRect(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4);
     ctx.setLineDash([]);
 
     ctx.fillStyle = assigned ? '#ffff00' : '#38bdf8';
     ctx.font = 'bold 10px Consolas, monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (assigned) {
-      ctx.fillText(assigned.gate, x + TILE_SIZE / 2, y + TILE_SIZE / 2 - 4);
-      ctx.font = '9px Consolas, monospace';
-      ctx.fillText(`→${values[slot.id]}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 7);
-    } else {
-      ctx.fillText(slot.label.split(' ')[0], x + TILE_SIZE / 2, y + TILE_SIZE / 2 - 4);
-      ctx.font = '9px Consolas, monospace';
-      ctx.fillText(`${slot.inputs.length}fio`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 7);
-    }
+    ctx.fillText(
+      assigned ? assigned.gate : slot.label.split(' ')[0],
+      x + TILE_SIZE / 2,
+      y + TILE_SIZE / 2
+    );
   });
 
-  // 5. Saídas Intermediárias (SOMA / CARRY)
-  lvl.nodes.filter(n => n.type === 'output' && (n.col !== lvl.portal.col || n.row !== lvl.portal.row)).forEach(out => {
-    const x = out.col * TILE_SIZE;
-    const y = out.row * TILE_SIZE;
-    const isOn = values[out.id] === 1;
-
-    ctx.fillStyle = isOn ? '#064e3b' : '#1e293b';
-    ctx.strokeStyle = isOn ? '#00ff66' : '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.fillRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-    ctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-
-    ctx.fillStyle = isOn ? '#00ff66' : '#f8fafc';
-    ctx.font = 'bold 9px Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(out.label, x + TILE_SIZE / 2, y + TILE_SIZE / 2 - 4);
-    ctx.fillText(`=${values[out.id] ?? '?'}`, x + TILE_SIZE / 2, y + TILE_SIZE / 2 + 6);
-  });
-
-  // 6. Chips Coletáveis de Portas Lógicas nos Corredores
+  // 5. Chips Coletáveis de Portas Lógicas nos Corredores
   state.pickups.filter(p => !p.collected).forEach(p => {
     const x = p.col * TILE_SIZE + TILE_SIZE / 2;
     const y = p.row * TILE_SIZE + TILE_SIZE / 2;
@@ -1150,14 +1057,14 @@ function drawMaze() {
     ctx.fillText(p.gate, x, y + 0.5);
   });
 
-  // 7. Portal de Saída Principal (OUT)
+  // 6. Portal de Saída Principal (OUT)
   const px = lvl.portal.col * TILE_SIZE;
   const py = lvl.portal.row * TILE_SIZE;
   ctx.fillStyle = circuitValid ? '#065f46' : '#450a0a';
   ctx.strokeStyle = circuitValid ? '#00ff66' : '#ff3b3b';
   ctx.lineWidth = 3;
-  ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-  ctx.strokeRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+  ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+  ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
 
   ctx.fillStyle = circuitValid ? '#00ff66' : '#fca5a5';
   ctx.font = 'bold 10px Consolas, monospace';
@@ -1165,7 +1072,7 @@ function drawMaze() {
   ctx.textBaseline = 'middle';
   ctx.fillText(lvl.portal.label, px + TILE_SIZE / 2, py + TILE_SIZE / 2);
 
-  // 8. Fantasmas
+  // 7. Fantasmas
   state.ghosts.forEach(g => {
     const frightened = state.frightenedTimer > 0;
     const bodyColor = frightened
@@ -1196,7 +1103,7 @@ function drawMaze() {
     ctx.fill();
   });
 
-  // 9. Pac-Man
+  // 8. Pac-Man
   const pac = state.pac;
   const dirAngle = { RIGHT: 0, DOWN: Math.PI / 2, LEFT: Math.PI, UP: -Math.PI / 2, NONE: 0 }[pac.dir];
   const mouth = 0.08 + Math.abs(Math.sin(pac.mouthPhase)) * 0.34;
@@ -1230,16 +1137,20 @@ function gameLoop(timestamp) {
 }
 
 // =========================================================
-// RELATÓRIO PÓS-FASE
+// RELATÓRIO PÓS-FASE (COM EXPLICAÇÃO OCULTA EM BOTÃO)
 // =========================================================
-function showLevelReport(lvl, totalRows) {
+function showLevelReport(lvl) {
   const modal = document.getElementById('level-report-modal');
   const nextBtn = document.getElementById('btn-next-level');
-  nextBtn.disabled = true;
-
-  document.getElementById('report-title').textContent = `${lvl.title} — Validada (${totalRows}/${totalRows} combinações)`;
-
+  const toggleBtn = document.getElementById('btn-toggle-steps');
   const stepsContainer = document.getElementById('report-steps');
+
+  nextBtn.disabled = true;
+  stepsContainer.classList.add('hidden');
+  toggleBtn.textContent = 'Ver explicação das portas';
+
+  document.getElementById('report-title').textContent = `${lvl.title} — Validada!`;
+
   stepsContainer.innerHTML = '';
   lvl.nodes.filter(n => n.type === 'slot').forEach(s => {
     const assigned = state.slotAssignments[s.id];
@@ -1247,6 +1158,11 @@ function showLevelReport(lvl, totalRows) {
     row.innerHTML = `<strong>${s.label}:</strong> Porta <code>${assigned.gate}</code> — ${GATE_SPECS[assigned.gate].rule}`;
     stepsContainer.appendChild(row);
   });
+
+  toggleBtn.onclick = () => {
+    const isHidden = stepsContainer.classList.toggle('hidden');
+    toggleBtn.textContent = isHidden ? 'Ver explicação das portas' : 'Ocultar explicação das portas';
+  };
 
   const q = lvl.verificationQuestion;
   document.getElementById('report-question').textContent = q.prompt;
@@ -1272,7 +1188,7 @@ function showLevelReport(lvl, totalRows) {
         sfx.drop();
       } else {
         btn.classList.add('wrong');
-        feedbackEl.textContent = 'Resposta incorreta, mas você já pode avançar para a próxima fase.';
+        feedbackEl.textContent = 'Resposta incorreta, mas você já pode avançar.';
         feedbackEl.style.color = 'var(--danger)';
         sfx.invalid();
       }
@@ -1320,4 +1236,4 @@ function endGame(victory) {
   document.getElementById('final-score').textContent = state.score;
   document.getElementById('final-levels').textContent = `${victory ? LEVELS.length : state.levelIdx} / ${LEVELS.length}`;
   document.getElementById('final-mode').textContent = state.mode === 'learning' ? 'Aprendizagem' : 'Arcade Desafio';
-} 
+}

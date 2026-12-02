@@ -51,8 +51,8 @@
         <div class="card">
           <h3>3 Passos para Vencer cada Fase</h3>
           <ul>
-            <li><strong>1. Colete a Porta Lógica:</strong> Use <code>Setas</code>, <code>WASD</code> ou o D-Pad para passar sobre os chips coloridos (<code>NOT</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) nos corredores.</li>
-            <li><strong>2. Encaixe nos Slots:</strong> Leve a porta até o slot vazio (<code>S1</code>, <code>S2</code>...). Observe o número de fios exigido pelo slot (<code>1fio</code> para <code>NOT</code>; <code>2fio</code> para <code>AND</code>, <code>OR</code>, <code>XOR</code>).</li>
+            <li><strong>1. Colete a Porta Lógica:</strong> Use <code>Setas</code> ou <code>WASD</code> para passar sobre os chips coloridos (<code>NOT</code>, <code>AND</code>, <code>OR</code>, <code>XOR</code>) nos corredores.</li>
+            <li><strong>2. Encaixe nos Slots:</strong> Leve a porta até o slot vazio (<code>S1</code>, <code>S2</code>...). Observe o número de fios exigido pelo slot (<code>1 fio</code> para <code>NOT</code>; <code>2 fios</code> para <code>AND</code>, <code>OR</code>, <code>XOR</code>).</li>
             <li><strong>3. Entre no Portal <code>OUT</code>:</strong> Quando o circuito atender a 100% da tabela-verdade, o Portal fica <strong>VERDE</strong>. Atravesse-o para concluir a fase!</li>
             <li><strong>Dica Extra:</strong> Passe sobre as chaves <code>A</code>, <code>B</code>... para testar valores no mapa, ou coma as Pílulas amarelas nos cantos para capturar fantasmas.</li>
           </ul>
@@ -96,56 +96,41 @@
       <button id="btn-back-start" class="btn primary" type="button">VOLTAR AO INÍCIO</button>
     </section>
 
-    <!-- TELA 3: JOGO PAC-GATE (COMPACTA E LIMPA) -->
+    <!-- TELA 3: JOGO PAC-GATE (ULTRA LIMPA) -->
     <section id="screen-game" class="screen">
-      <!-- BARRA SUPERIOR ÚNICA: STATUS + MISSÃO + FÓRMULA -->
-      <header class="hud-compact">
-        <div class="hud-stats">
-          <span class="hud-chip">FASE <strong id="hud-level">1/4</strong></span>
-          <span class="hud-chip">VIDAS <strong id="hud-lives" class="lives">∞</strong></span>
-          <span class="hud-chip">MÃO <strong id="hud-carrying" class="carrying">VAZIA</strong></span>
-          <span class="hud-chip">TEMPO <strong id="hud-timer" class="timer">--:--</strong></span>
-          <span class="hud-chip">SCORE <strong id="hud-score">0000</strong></span>
+      <!-- LINHA ÚNICA DE STATUS -->
+      <header class="hud-minimal">
+        <div class="hud-left">
+          <span>FASE <strong id="hud-level">1/4</strong></span>
+          <span>VIDAS <strong id="hud-lives" class="lives">∞</strong></span>
+          <span>MÃO <strong id="hud-carrying" class="carrying">—</strong></span>
+          <span>TEMPO <strong id="hud-timer" class="timer">∞</strong></span>
+          <span>SCORE <strong id="hud-score">0000</strong></span>
         </div>
 
-        <div class="hud-mission">
-          <strong id="level-title">Fase 1: O Inversor (NOT)</strong>
+        <div class="hud-right">
+          <span id="level-title" class="sr-only">Fase 1</span>
           <code id="level-formula" class="spec-formula">OUT = (¬A) · B</code>
-          <button id="btn-quit-menu" class="btn-small" type="button">Menu</button>
+          <button id="btn-verify-circuit" class="btn-mini accent" type="button">Validar</button>
+          <button id="btn-clear-slots" class="btn-mini" type="button">Resetar</button>
+          <button id="btn-quit-menu" class="btn-mini" type="button">Menu</button>
         </div>
       </header>
 
-      <!-- LABIRINTO ARCADE -->
+      <!-- LABIRINTO CENTRAL -->
       <div class="board-wrapper">
         <canvas
           id="pacman-canvas"
           width="960"
           height="384"
           role="img"
-          aria-label="Labirinto Pac-Gate de circuitos lógicos. Use as setas ou WASD para mover o Pac-Man."
+          aria-label="Labirinto Pac-Gate de circuitos lógicos."
         ></canvas>
       </div>
 
-      <!-- BARRA INFERIOR UNIFICADA: SINAIS + STATUS + AÇÕES -->
-      <div class="bottom-bar-compact">
-        <div id="schematic-strip" class="schematic-strip" aria-label="Estado atual das entradas, slots e saídas"></div>
-
-        <div class="controls-row">
-          <div id="feedback-box" class="feedback-inline" aria-live="polite">
-            <span id="feedback-text">Pegue uma porta colorida e leve até o slot vazio.</span>
-          </div>
-
-          <div class="action-cluster">
-            <div class="dpad-group" aria-label="Controles direcionais na tela">
-              <button type="button" class="dpad-btn" data-dir="LEFT" aria-label="Mover para esquerda">◀</button>
-              <button type="button" class="dpad-btn" data-dir="UP" aria-label="Mover para cima">▲</button>
-              <button type="button" class="dpad-btn" data-dir="DOWN" aria-label="Mover para baixo">▼</button>
-              <button type="button" class="dpad-btn" data-dir="RIGHT" aria-label="Mover para direita">▶</button>
-            </div>
-            <button id="btn-verify-circuit" class="btn-small accent" type="button">Validar</button>
-            <button id="btn-clear-slots" class="btn-small" type="button">Resetar</button>
-          </div>
-        </div>
+      <!-- AVISO DISCRETO EM 1 LINHA -->
+      <div id="feedback-box" class="feedback-minimal" aria-live="polite">
+        <span id="feedback-text">Use as setas ou WASD. Colete a porta e encaixe no slot.</span>
       </div>
     </section>
 
@@ -179,9 +164,13 @@
     <!-- MODAL DE CONCLUSÃO DE FASE -->
     <div id="level-report-modal" class="modal-overlay">
       <div class="modal-card">
-        <div class="badge">FASE CONCLUÍDA • 100% VALIDADO</div>
+        <div class="badge">FASE CONCLUÍDA</div>
         <h3 id="report-title">Circuito Validado!</h3>
-        <div id="report-steps" class="report-steps"></div>
+
+        <button id="btn-toggle-steps" class="btn-small" type="button" style="margin-bottom: 12px;">
+          Ver explicação das portas
+        </button>
+        <div id="report-steps" class="report-steps hidden"></div>
 
         <div class="quiz-box">
           <strong class="quiz-title">Pergunta Rápida (+50 pts):</strong>
